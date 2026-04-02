@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Premium dark finance dashboard with role-based controls, charts, and transaction management." />
+    <title>Finance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <aside class="sidebar" id="sidebar" aria-label="Dashboard sidebar">
+        <div class="brand-panel">
+          <span class="brand-logo">Finio</span>
+          <p class="brand-copy">Premium finance control center</p>
+        </div>
+
+        <div class="sidebar-summary">
+          <span class="sidebar-label">Net balance</span>
+          <strong id="sidebarBalance">$0.00</strong>
+          <p class="sidebar-note">Real-time overview of your cash flow and spending velocity.</p>
+        </div>
+
+        <div class="sidebar-cards">
+          <article class="sidebar-card">
+            <span>Monthly burn</span>
+            <strong id="alertText">Healthy</strong>
+          </article>
+          <article class="sidebar-card">
+            <span>Savings pace</span>
+            <strong id="savingGoal">$3,200</strong>
+          </article>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>Switch to Admin for full transaction control.</p>
+        </div>
+      </aside>
+
+      <main class="app-shell" id="mainContent">
+        <header class="topbar">
+          <div class="topbar-brand">
+            <button id="menuToggle" class="menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Toggle navigation">
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
+            <div>
+              <p class="eyebrow">Finance dashboard</p>
+              <h1>Financial intelligence in motion</h1>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <div class="role-picker">
+              <label for="roleSelect">Role</label>
+              <select id="roleSelect">
+                <option value="viewer">Viewer</option>
+                <option value="admin">Admin</option>
+              </select>
+            </div>
+            <button id="themeToggle" class="ghost-btn" type="button">Light mode</button>
+          </div>
+        </header>
+
+        <section class="summary-grid">
+          <article class="card summary-card">
+            <p>Total balance</p>
+            <h2 id="balanceValue">$0.00</h2>
+            <span id="balanceChange" class="metric-change">+0</span>
+          </article>
+          <article class="card summary-card">
+            <p>Income</p>
+            <h2 id="incomeValue">$0.00</h2>
+            <span id="incomeChange" class="metric-change">+0</span>
+          </article>
+          <article class="card summary-card">
+            <p>Expenses</p>
+            <h2 id="expenseValue">$0.00</h2>
+            <span id="expenseChange" class="metric-change danger">-0</span>
+          </article>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="card chart-card">
+            <div class="card-header">
+              <div>
+                <h3>Balance trend</h3>
+                <p>Performance over the last six months</p>
+              </div>
+              <span class="badge">Overview</span>
+            </div>
+            <div class="chart-panel">
+              <canvas id="trendCanvas" width="860" height="280" aria-label="Balance trend chart"></canvas>
+            </div>
+          </article>
+
+          <article class="card donut-card">
+            <div class="card-header">
+              <div>
+                <h3>Spending breakdown</h3>
+                <p>Where your expense budget goes</p>
+              </div>
+              <span class="badge">Insight</span>
+            </div>
+            <div class="donut-grid">
+              <div class="donut-shell">
+                <canvas id="categoryCanvas" width="320" height="320" aria-label="Expense breakdown donut chart"></canvas>
+              </div>
+              <div id="categoryBreakdown" class="breakdown-list"></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <h3>Quick insights</h3>
+                <p>Key signals from your active data</p>
+              </div>
+            </div>
+            <div id="insightsList" class="insights-list"></div>
+          </article>
+        </section>
+
+        <section class="transactions-panel card">
+          <div class="transactions-header">
+            <div>
+              <h3>Transactions</h3>
+              <p>Search, filter, sort and review every record.</p>
+            </div>
+            <div class="filters-row">
+              <input id="searchInput" type="search" placeholder="Search transactions" aria-label="Search transactions" />
+              <select id="typeFilter" aria-label="Filter transaction type">
+                <option value="all">All types</option>
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+              </select>
+              <select id="sortSelect" aria-label="Sort transactions">
+                <option value="date_desc">Newest first</option>
+                <option value="date_asc">Oldest first</option>
+                <option value="amount_desc">Highest amount</option>
+                <option value="amount_asc">Lowest amount</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-shell">
+            <div id="emptyState" class="empty-state hidden" role="status" aria-live="polite">No transactions match your filters.</div>
+            <div id="transactionsTable"></div>
+          </div>
+        </section>
+
+        <section id="adminPanel" class="admin-panel card hidden">
+          <div class="card-header">
+            <div>
+              <h3>Add new transaction</h3>
+              <p>Admins can add entries directly to the ledger.</p>
+            </div>
+          </div>
+          <form id="transactionForm" class="transaction-form">
+            <div class="form-row">
+              <label>
+                Description
+                <input id="inputDescription" type="text" required placeholder="Electric bill" />
+              </label>
+              <label>
+                Amount
+                <input id="inputAmount" type="number" step="0.01" min="0" required placeholder="0.00" />
+              </label>
+              <label>
+                Date
+                <input id="inputDate" type="date" required />
+              </label>
+            </div>
+            <div class="form-row">
+              <label>
+                Category
+                <input id="inputCategory" type="text" required placeholder="Utilities, Salary, Travel" />
+              </label>
+              <label>
+                Type
+                <select id="inputType">
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </label>
+              <div></div>
+            </div>
+            <button type="submit" class="primary-btn">Add transaction</button>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <div id="transactionModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-panel">
+        <div class="modal-toolbar">
+          <div>
+            <p class="eyebrow">Edit transaction</p>
+            <h2 id="modalTitle">Update entry</h2>
+          </div>
+          <button id="modalClose" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+        </div>
+        <form id="modalForm" class="modal-form">
+          <label>
+            Description
+            <input id="modalDescription" type="text" required />
+          </label>
+          <label>
+            Amount
+            <input id="modalAmount" type="number" step="0.01" min="0" required />
+          </label>
+          <label>
+            Date
+            <input id="modalDate" type="date" required />
+          </label>
+          <label>
+            Category
+            <input id="modalCategory" type="text" required />
+          </label>
+          <label>
+            Type
+            <select id="modalType">
+              <option value="expense">Expense</option>
+              <option value="income">Income</option>
+            </select>
+          </label>
+          <div class="modal-actions">
+            <button type="button" class="ghost-btn" id="modalCancel">Cancel</button>
+            <button type="submit" class="primary-btn">Save changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
